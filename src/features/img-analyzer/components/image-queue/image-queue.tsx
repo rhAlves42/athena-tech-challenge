@@ -1,8 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { ChangeUnderAnalysisImage } from "@/hooks/use-image-analyzer/types";
-import { useImages } from "@/hooks/use-image/use-image";
 import { ImageItem, ImageList } from "@/schemas/image";
-import { Typography } from "antd";
+import { Empty, Typography } from "antd";
 
 import { useMemo } from "react";
 
@@ -22,7 +21,7 @@ const ImageQueue: React.FC<ImageQueueProps> = ({
 
   const imageList = useMemo(() => {
     if (!images?.length) {
-      return <></>;
+      return <Empty />;
     }
     return images.map((img) => (
       <li

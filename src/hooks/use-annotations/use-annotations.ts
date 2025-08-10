@@ -1,5 +1,7 @@
 import { createAnnotations } from "@/services/annotations/annotations";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { toast } from "react-toastify";
 
 const useAnnotations = () => {
@@ -8,10 +10,16 @@ const useAnnotations = () => {
   const { mutate, isPending } = useMutation({
     mutationFn: createAnnotations,
     onSuccess() {
-      toast("Annotation updated successfully!");
+      toast.success("Annotation updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["images"] });
     },
+    onError() {
+      toast.error(
+        "An error occured while updating the data, try again latter!"
+      );
+    },
   });
+
   return {
     submitAnnotations: mutate,
     isPending,

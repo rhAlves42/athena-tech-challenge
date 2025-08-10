@@ -3,13 +3,7 @@ import BoxDrawer, {
   BoxDrawerProps,
 } from "@/features/img-analyzer/components/box-drawer/box-drawer";
 import useBoxDrawer from "@/hooks/use-box-drawer/use-box-drawer";
-import {
-  act,
-  fireEvent,
-  render,
-  renderHook,
-  screen,
-} from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 
 jest.mock("@/store/store", () => ({
   useBoundStore: jest.fn(),
@@ -26,6 +20,16 @@ const Wrapper = (props: BoxDrawerProps) => {
   return <BoxDrawer {...props} />;
 };
 
+const LAYER_VALUES = {
+  POINTER_DOWN: {
+    X: 50,
+    Y: 50,
+  },
+  POINTER_MOVE: {
+    X: 80,
+    Y: 80,
+  },
+};
 describe("use-box-drawer", () => {
   beforeEach(() => {
     useBoundStoreMock.mockClear();
@@ -60,6 +64,42 @@ describe("use-box-drawer", () => {
     };
   };
 
+  const setupEventBased = () => {
+    const { result } = setup();
+
+    const mockSetAttributeNS = jest.fn();
+    const addEventListenerMock = jest.fn();
+    const mockStyle = { display: "" };
+
+    const mockRect = {
+      setAttributeNS: mockSetAttributeNS,
+      style: mockStyle,
+    };
+
+    const mockImage = {
+      addEventListener: addEventListenerMock,
+      removeEventListener: jest.fn(),
+    };
+
+    act(() => {
+      Object.defineProperty(result.current.rectRef, "current", {
+        value: mockRect,
+      });
+      Object.defineProperty(result.current.imageRef, "current", {
+        value: mockImage,
+      });
+    });
+
+    act(() => {
+      result.current.initBoxDrawer();
+    });
+
+    return {
+      mockSetAttributeNS,
+      mockImage,
+    };
+  };
+
   it("should remove selection after calling resetSelectedArea", () => {
     const { resetSelectedArea } = setup();
 
@@ -68,35 +108,32 @@ describe("use-box-drawer", () => {
     expect(screen.getByTestId("selector").style.display).toStrictEqual("none");
   });
 
-  it("should update the selector attr after user draw", () => {
-    const { rerender, result, initBoxDrawer, componentRerender } = setup();
-    initBoxDrawer();
-    const LAYER_VALUES = {
-      X: 80,
-      Y: 80,
-    };
-    const { rectRef } = result.current;
-    const image = screen.getByAltText("Under analyze image");
+  it("should update  attr after user clicks in the image", () => {
+    const { mockImage, mockSetAttributeNS } = setupEventBased();
 
-    expect(rectRef.current?.getAttributeNS(null, "x")).toStrictEqual(null);
-    expect(rectRef.current?.getAttributeNS(null, "y")).toStrictEqual(null);
+    const pointerDownCallback = mockImage.addEventListener.mock.calls.find(
+      ([eventName]) => eventName === "pointerdown"
+    )[1];
 
-    fireEvent.pointerMove(image, {
-      layerY: LAYER_VALUES.Y,
-      layerX: LAYER_VALUES.X,
-      pointerId: 1,
-      pointerType: "mouse",
+    act(() => {
+      pointerDownCallback({
+        layerX: LAYER_VALUES.POINTER_DOWN.X,
+        layerY: LAYER_VALUES.POINTER_DOWN.Y,
+        preventDefault: jest.fn(),
+      });
     });
 
-    componentRerender.container;
-    rerender();
+    expect(mockSetAttributeNS).toHaveBeenCalled();
 
-    const { rectRef: rectRefAfterUpdate } = result.current;
-    expect(rectRefAfterUpdate.current?.getAttributeNS(null, "x")).toStrictEqual(
-      String(LAYER_VALUES.X)
+    expect(mockSetAttributeNS).toHaveBeenCalledWith(
+      null,
+      "x",
+      String(LAYER_VALUES.POINTER_DOWN.X)
     );
-    expect(rectRefAfterUpdate.current?.getAttributeNS(null, "y")).toStrictEqual(
-      String(LAYER_VALUES.Y)
+    expect(mockSetAttributeNS).toHaveBeenCalledWith(
+      null,
+      "y",
+      String(LAYER_VALUES.POINTER_DOWN.Y)
     );
   });
 });

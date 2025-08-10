@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { Skeleton, Space } from "antd";
 import React, { forwardRef } from "react";
+import { toast } from "react-toastify";
 
 type ImageDisplayerProps = {
   imgSrc?: string;
@@ -20,6 +21,12 @@ const ImageDisplayer = forwardRef<HTMLImageElement, ImageDisplayerProps>(
     const onLoad: React.ReactEventHandler<HTMLImageElement> = () => {
       initBoxDrawer();
     };
+
+    const onError: React.ReactEventHandler<HTMLImageElement> = () => {
+      toast.error(
+        "Failed to load the selected image, try with different one, if the error persist, contact us"
+      );
+    };
     return (
       <img
         ref={ref}
@@ -29,6 +36,7 @@ const ImageDisplayer = forwardRef<HTMLImageElement, ImageDisplayerProps>(
         id="under-analyse-img"
         draggable="false"
         onLoad={onLoad}
+        onError={onError}
       />
     );
   }

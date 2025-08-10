@@ -39,6 +39,7 @@ const customJestConfig = {
   // Fail tests on unused variables / leaks in CI
   detectOpenHandles: true,
   forceExit: true,
+  preset: "ts-jest",
 };
 
 module.exports = createJestConfig(customJestConfig);

@@ -18,7 +18,6 @@ export default function useBoxDrawer() {
   const drawRect = (data: BoundingBox, hide?: boolean) => {
     if (!rectRef.current) return;
 
-    console.log("draw rect", data);
     const { topLeftX, topLeftY, width, height } = data;
 
     rectRef.current.setAttributeNS(null, "x", String(topLeftX));

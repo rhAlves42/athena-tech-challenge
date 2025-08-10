@@ -1,9 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { CategoryList } from "@/schemas/category";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBoundStore } from "@/store/store";
 import { fetchCategories } from "@/services/categories/categories";
+
+import handleQueryEffects from "@/utils/handleQueryEffects";
 
 const CATEGORIES = "categories";
 
@@ -33,6 +35,10 @@ const useCategories = () => {
       },
     }
   );
+
+  useEffect(() => {
+    handleQueryEffects(queryCient);
+  }, [queryCient]);
 
   return {
     queryCient,
